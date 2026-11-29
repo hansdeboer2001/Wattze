@@ -212,15 +212,18 @@ oude deelvoorkeuren ongeldig.
 
 Profiel, geheime sleutel en wachtrij staan afzonderlijk in `WattzeRitten`,
 niet in algemene instellingen of API-snapshots. `wattze.com` gebruikt
-`online-kom.json`. Elke andere server, inclusief de huidige standaard, gebruikt
+`online-kom.json`. Elke andere server, inclusief de testserver, gebruikt
 `online-kom-<serverhash>.json`.
 Bewaar dit bestand prive. Online beheer en de nieuwe lokale API werken uitsluitend
 via `http://localhost:<poort>` op deze pc, niet via het LAN-adres op je telefoon.
 
 ### App En Server Updaten
 
+De actuele productie- en testinrichting, inclusief de vereiste Docker Compose-
+overrides en backuplocatie, staat in [docs/productie.md](docs/productie.md).
+
 De online API is een optionele uitbreiding onder `/api/kom/v1`. De app wijst
-standaard naar `https://test.wattze.com`.
+standaard naar `https://wattze.com`.
 De serverbron staat in het afzonderlijke project `../wattze-server`.
 
 - Een nieuwe app met een oude/offline server behoudt lokale ritten en KOM's.
@@ -236,21 +239,29 @@ reden om voortaan altijd de server tegelijk te moeten updaten.
 
 ### Online KOM-server
 
-Multiplayer en online KOM's gebruiken standaard `https://test.wattze.com`.
-Daarvoor is geen omgevingsvariabele nodig. Het bestaande testprofiel blijft in
-`WattzeRitten/online-kom-6fb348ec3de40ee6.json`.
+Multiplayer en online KOM's gebruiken standaard `https://wattze.com`.
+Daarvoor is geen omgevingsvariabele nodig. Productie gebruikt het profielbestand
+`WattzeRitten/online-kom.json`. Het bestaande testprofiel blijft afzonderlijk in
+`WattzeRitten/online-kom-6fb348ec3de40ee6.json`. Na het overnemen van de testdatabase
+op productie herstel je daar je bestaande profiel met de geheime herstelcode;
+de app verplaatst of overschrijft profielbestanden niet automatisch.
 
-Een andere server stel je alleen in als je daarvan af wilt wijken. De URL moet
-een HTTPS-adres zonder pad, inloggegevens of query zijn.
+Alleen voor online KOM kun je van deze standaard afwijken. Multiplayer blijft
+`wattze.com` gebruiken. De URL moet een HTTPS-adres zonder pad, inloggegevens of
+query zijn.
 
 ```powershell
-$env:WATTZE_KOM_HOST = "https://wattze.com"
+$env:WATTZE_KOM_HOST = "https://test.wattze.com"
 .\start_wattze.cmd
 ```
 
 Die server krijgt zijn eigen profielbestand. Het testprofiel en de lokale
-ritten blijven ongewijzigd. Weglaten van de variabele keert terug naar
-`test.wattze.com`.
+ritten blijven ongewijzigd. Verwijder een eerder ingestelde override om terug te
+keren naar productie:
+
+```powershell
+Remove-Item Env:WATTZE_KOM_HOST -ErrorAction SilentlyContinue
+```
 
 De variabele geldt voor processen die vanuit dit PowerShell-venster worden gestart;
 een gewone dubbelklik neemt deze tijdelijke instelling niet over. Voor een exe

@@ -82,5 +82,5 @@ fan = {"on": False, "host": "", "level": 0, "connected": False, "err": "",
        "disconnected_at": None}
 
 # ---- multiplayer: vaste host, niet instelbaar ----
-MP_HOST = "https://test.wattze.com"
+MP_HOST = "https://wattze.com"
 multi = {"server": MP_HOST}
