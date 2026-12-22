@@ -16,8 +16,61 @@ from wattze.state import *
 from wattze.storage import *
 from wattze.telemetry import *
 
+def _exit_browser_fullscreen():
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.windll.user32
+        user32.GetForegroundWindow.restype = wintypes.HWND
+        user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+        user32.GetClassNameW.argtypes = [wintypes.HWND, ctypes.c_wchar_p, ctypes.c_int]
+        user32.GetWindowTextW.argtypes = [wintypes.HWND, ctypes.c_wchar_p, ctypes.c_int]
+        user32.MonitorFromWindow.restype = wintypes.HMONITOR
+        user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+        user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.c_void_p]
+        user32.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+        user32.MapVirtualKeyW.restype = wintypes.UINT
+        user32.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t]
+        hwnd = user32.GetForegroundWindow()
+        if not hwnd:
+            return
+        cls = ctypes.create_unicode_buffer(256)
+        title = ctypes.create_unicode_buffer(512)
+        user32.GetClassNameW(hwnd, cls, 256)
+        user32.GetWindowTextW(hwnd, title, 512)
+        label = (title.value or "").lower()
+        if cls.value != "Chrome_WidgetWin_1" and "localhost" not in label and "wattze" not in label:
+            return
+        rect = wintypes.RECT()
+        if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+            return
+
+        class MONITORINFO(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", wintypes.RECT),
+                        ("rcWork", wintypes.RECT), ("dwFlags", wintypes.DWORD)]
+
+        info = MONITORINFO()
+        info.cbSize = ctypes.sizeof(info)
+        mon = user32.MonitorFromWindow(hwnd, 2)
+        if not mon or not user32.GetMonitorInfoW(mon, ctypes.byref(info)):
+            return
+        m = info.rcMonitor
+        if not (rect.left <= m.left + 8 and rect.top <= m.top + 8
+                and rect.right >= m.right - 8 and rect.bottom >= m.bottom - 8):
+            return
+        vk = 0x7A
+        scan = user32.MapVirtualKeyW(vk, 0)
+        user32.keybd_event(vk, scan, 0, 0)
+        user32.keybd_event(vk, scan, 2, 0)
+    except Exception:
+        pass
+
+
 def _shutdown_app():
     time.sleep(0.4)
+    _exit_browser_fullscreen()
     try:
         fan_cmd(0)
     except Exception:

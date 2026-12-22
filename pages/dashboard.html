@@ -34,6 +34,10 @@ document.getElementById('btnKill').onclick=async()=>{
   if(!confirm('De complete app stoppen? De server gaat uit.'))return;
   const b=document.getElementById('btnKill');
   b.disabled=true;
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(exit&&(document.fullscreenElement||document.webkitFullscreenElement)){
+    try{await exit.call(document);}catch(e){}
+  }
   try{await fetch('/shutdown',{method:'POST'});}catch(e){}
   document.body.innerHTML='<div class="bye">De app is gestopt. Start hem opnieuw.</div>';
 };

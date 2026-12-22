@@ -3580,6 +3580,11 @@ document.addEventListener('keydown',e=>{
   if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
   if(e.key==='Escape'){
     if(document.getElementById('rideMenu').style.display==='block'){closeRideMenu();return;}
+    if(running||ridePaused){
+      if(running)pauseRide();
+      openRideMenu();
+      return;
+    }
     if(getComputedStyle(document.getElementById('overlay')).display!=='none')location.href='/';
     return;
   }

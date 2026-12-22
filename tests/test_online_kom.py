@@ -77,6 +77,8 @@ class OnlineKOMTests(unittest.TestCase):
     def test_kom_host_default_and_override_leave_multiplayer_unchanged(self):
         original_host = kom.app_state.MP_HOST
         original_multi = dict(kom.app_state.multi)
+        self.assertEqual(original_host, "https://wattze.com")
+        self.assertEqual(original_multi["server"], "https://wattze.com")
         for value, expected in (("", original_host), ("  ", original_host),
                                 (" https://test.wattze.com/ ", "https://test.wattze.com")):
             with self.subTest(value=value), patch.dict(os.environ, {"WATTZE_KOM_HOST": value}):
